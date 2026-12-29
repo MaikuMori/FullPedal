@@ -1,0 +1,122 @@
+name: Prepare release PR
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: prepare-release
+  cancel-in-progress: true
+
+jobs:
+  prepare:
+    if: github.repository == 'MaikuMori/FullPedal'
+    runs-on: ubuntu-latest
+    env:
+      HAS_BOT: ${{ vars.UPDATER_CLIENT_ID != '' && secrets.UPDATER_PRIVATE_KEY != '' }}
+    steps:
+      # The app's PRs, unlike the Actions token's, run CI.
+      - name: Get the release bot's token
+        id: bot
+        if: env.HAS_BOT == 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        with:
+          client-id: ${{ vars.UPDATER_CLIENT_ID }}
+          private-key: ${{ secrets.UPDATER_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          token: ${{ steps.bot.outputs.token || github.token }}
+
+      - name: Check for unreleased entries
+        id: check
+        run: |
+          if [ -n "$(find .changes/unreleased -name '*.yaml' -print -quit)" ]; then
+            echo "has_changes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No unreleased entries; nothing to prepare."
+          fi
+
+      - name: Compute next version
+        if: steps.check.outputs.has_changes == 'true'
+        id: next
+        uses: miniscruff/changie-action@3223cb29b92a0972dedc864ace3da01e04780ae4  # v3
+        with:
+          version: latest
+          args: next auto
+
+      - name: Start release/next from master
+        if: steps.check.outputs.has_changes == 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout -B release/next
+
+      - name: Batch entries into the next version
+        if: steps.check.outputs.has_changes == 'true'
+        uses: miniscruff/changie-action@3223cb29b92a0972dedc864ace3da01e04780ae4  # v3
+        with:
+          version: latest
+          args: batch ${{ steps.next.outputs.output }}
+
+      - name: Merge CHANGELOG.md
+        if: steps.check.outputs.has_changes == 'true'
+        uses: miniscruff/changie-action@3223cb29b92a0972dedc864ace3da01e04780ae4  # v3
+        with:
+          version: latest
+          args: merge
+
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31  # v1
+        if: steps.check.outputs.has_changes == 'true'
+        with:
+          toolchain: stable
+
+      - name: Update the version in Cargo.lock
+        if: steps.check.outputs.has_changes == 'true'
+        run: cargo update --workspace
+
+      - name: Commit and push release/next
+        if: steps.check.outputs.has_changes == 'true'
+        env:
+          NEXT: ${{ steps.next.outputs.output }}
+        run: |
+          git add Cargo.toml Cargo.lock CHANGELOG.md .changes/
+          git commit -m "Release ${NEXT}"
+          git push --force origin release/next
+
+      - name: Open or update the release PR
+        if: steps.check.outputs.has_changes == 'true'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
+        env:
+          NEXT: ${{ steps.next.outputs.output }}
+        with:
+          github-token: ${{ steps.bot.outputs.token || github.token }}
+          script: |
+            const fs = require('fs');
+            const { owner, repo } = context.repo;
+            const next = process.env.NEXT;
+            const head = 'release/next';
+            const base = context.payload.repository.default_branch;
+            const notes = fs.readFileSync(`.changes/${next}.md`, 'utf8')
+              .split('\n').slice(1).join('\n').trim();
+            const title = `Release ${next}`;
+            const body = [
+              notes,
+              '',
+              '---',
+              `Merging this tags \`${next}\` and publishes the release. New changelog entries on \`${base}\` update this PR.`,
+            ].join('\n');
+            const open = await github.rest.pulls.list({ owner, repo, head: `${owner}:${head}`, state: 'open' });
+            if (open.data.length === 0) {
+              await github.rest.pulls.create({ owner, repo, head, base, title, body });
+            } else {
+              await github.rest.pulls.update({ owner, repo, pull_number: open.data[0].number, title, body });
+            }

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=FullPedal
+Comment=Foot pedal actions
+Exec=fullpedal
+Icon=fullpedal
+Categories=Utility;
+StartupNotify=false

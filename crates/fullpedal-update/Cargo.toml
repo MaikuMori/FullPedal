@@ -1,0 +1,27 @@
+[package]
+name = "fullpedal-update"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+description = "Signed update checks and installs for FullPedal"
+
+[dependencies]
+anyhow = "1.0"
+minisign-verify = "0.3"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+semver = { version = "1.0", features = ["serde"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.11"
+ureq = { version = "3.6", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+dirs = "7"
+
+[dev-dependencies]
+minisign = "0.11"
+
+[lints]
+workspace = true

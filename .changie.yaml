@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/miniscruff/changie/main/docs/schema.json
+
+changesDir: .changes
+unreleasedDir: unreleased
+headerPath: header.tpl.md
+changelogPath: CHANGELOG.md
+versionExt: md
+
+versionFormat: '## [{{.Version}}] - {{.Time.Format "2006-01-02"}}'
+kindFormat: '### {{.Kind}}'
+changeFormat: '- {{.Body}}'
+
+# Pre-1.0: breaking changes bump the minor version. Set Changed and Removed to
+# `auto: major` once 1.0.0 ships.
+kinds:
+  - label: Added
+    key: added
+    auto: minor
+  - label: Changed
+    key: changed
+    auto: minor
+  - label: Deprecated
+    key: deprecated
+    auto: minor
+  - label: Removed
+    key: removed
+    auto: minor
+  - label: Fixed
+    key: fixed
+    auto: patch
+  - label: Security
+    key: security
+    auto: patch
+
+replacements:
+  - path: Cargo.toml
+    find: '^version = ".*"$'
+    replace: 'version = "{{.VersionNoPrefix}}"'
+    flags: m
+
+newlines:
+  afterChangelogHeader: 0
+  afterChangelogVersion: 1
+  beforeKind: 1
+  afterKind: 1

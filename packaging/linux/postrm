@@ -1,0 +1,27 @@
+#!/bin/sh
+set -e
+case "$1" in
+remove | purge)
+    command -v udevadm >/dev/null || exit 0
+    udevadm control --reload-rules || true
+    udevadm trigger --action=change --subsystem-match=misc --subsystem-match=hidraw || true
+    udevadm settle || true
+    command -v setfacl >/dev/null || exit 0
+    # udev keeps the access it gave once: take it back where no rule still grants it.
+    for dev in /sys/class/misc/uinput /sys/class/hidraw/hidraw*; do
+        [ -e "$dev" ] || continue
+        case "$dev" in
+        */uinput) ;;
+        *)
+            case "$(basename "$(readlink -f "$dev/device")")" in
+            @PEDALS@) ;;
+            *) continue ;;
+            esac
+            ;;
+        esac
+        node="/dev/${dev##*/}"
+        udevadm info -q property -n "$node" 2>/dev/null | grep -q '^CURRENT_TAGS=.*:uaccess:' ||
+            setfacl -b "$node" 2>/dev/null || true
+    done
+    ;;
+esac

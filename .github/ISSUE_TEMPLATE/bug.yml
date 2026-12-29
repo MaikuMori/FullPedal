@@ -1,0 +1,30 @@
+name: Bug report
+description: Something doesn't work as it should
+body:
+  - type: textarea
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: FullPedal version
+      description: Shown in Settings, About.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Operating system
+      placeholder: macOS 26.1, Windows 11 ARM64, Fedora 43 (KDE, Wayland)
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Pedal
+      placeholder: Elgato Stream Deck Pedal, firmware 1.0.4
+  - type: textarea
+    attributes:
+      label: Log
+      description: Run FullPedal from a terminal with FULLPEDAL_DEBUG=1 and paste what it prints around the problem.
+      render: text
