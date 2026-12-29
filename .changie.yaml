@@ -39,7 +39,7 @@ replacements:
     flags: m
 
 newlines:
-  afterChangelogHeader: 0
+  afterChangelogHeader: 1
   afterChangelogVersion: 1
   beforeKind: 1
   afterKind: 1
