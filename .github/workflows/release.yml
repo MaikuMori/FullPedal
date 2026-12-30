@@ -336,8 +336,7 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           {
-            tail -n +2 ".changes/v$VERSION.md"
-            echo
+            printf '%s\n\n' "$(tail -n +2 ".changes/v$VERSION.md")"
             echo "Downloads are listed in SHA256SUMS, signed with the minisign key in the README."
             echo "Verify one with \`gh attestation verify <file> --repo $GITHUB_REPOSITORY\`."
           } > notes.md
