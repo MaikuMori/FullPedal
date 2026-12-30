@@ -4,6 +4,8 @@ Foot pedals for every app. FullPedal maps each pedal to a key, a shortcut, text,
 
 It talks to the pedal directly, without the vendor's software.
 
+https://github.com/user-attachments/assets/405ebc6e-87de-4287-b37f-91d82ea61baf
+
 ## Supported pedals
 
 | Pedal | Tested |
