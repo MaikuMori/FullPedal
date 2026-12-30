@@ -76,28 +76,30 @@ impl SettingsView {
             _ => ("Not checked for updates yet".into(), None),
         };
 
+        let busy = updates.busy();
+        let check = || cx.listener(|this, _, _, cx| update::check(this.state.clone(), cx));
         let action = match (&updates.status, &latest) {
-            (Status::Checking | Status::Downloading(_) | Status::Installing, _) => None,
             (_, Some(latest)) if matches!(updates.mode, Some(Mode::Manual(_))) => {
                 let url = latest.url.clone();
-                Some(
-                    ui::primary_button("download-update", "Download")
-                        .on_click(move |_, _, cx| cx.open_url(&url)),
+                pressable(
+                    "download-update",
+                    "Download",
+                    true,
+                    busy,
+                    move |_, _, cx| cx.open_url(&url),
                 )
             }
-            (_, Some(_)) => Some(
-                ui::primary_button("install-update", "Install and Restart").on_click(
-                    cx.listener(|this, _, _, cx| update::install(this.state.clone(), cx)),
-                ),
+            (_, Some(_)) => pressable(
+                "install-update",
+                "Install and Restart",
+                true,
+                busy,
+                cx.listener(|this, _, _, cx| update::install(this.state.clone(), cx)),
             ),
-            (Status::Failed(_), None) => Some(
-                ui::button("check-updates", "Try Again")
-                    .on_click(cx.listener(|this, _, _, cx| update::check(this.state.clone(), cx))),
-            ),
-            _ => Some(
-                ui::button("check-updates", "Check Now")
-                    .on_click(cx.listener(|this, _, _, cx| update::check(this.state.clone(), cx))),
-            ),
+            (Status::Failed(_), None) => {
+                pressable("check-updates", "Try Again", false, busy, check())
+            }
+            _ => pressable("check-updates", "Check Now", false, busy, check()),
         };
 
         let notes: Vec<Release> = latest.as_deref().map_or_else(Vec::new, |m: &Manifest| {
@@ -129,7 +131,7 @@ impl SettingsView {
                                 )
                                 .when_some(detail, |d, detail| d.child(ui::label(detail))),
                         )
-                        .when_some(action, |d, action| d.child(action.flex_none())),
+                        .child(action.flex_none()),
                 )
                 .when_some(
                     match updates.status {
@@ -148,6 +150,21 @@ impl SettingsView {
                 .when(!notes.is_empty(), |d| d.child(release_notes(&notes)))
                 .into_any_element(),
         )
+    }
+}
+
+/// A button running `on_click`, or inert while an update is under way.
+fn pressable(
+    id: &'static str,
+    text_: &'static str,
+    primary: bool,
+    busy: bool,
+    on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+) -> Stateful<Div> {
+    match (busy, primary) {
+        (true, _) => ui::inert_button(id, text_, primary),
+        (false, true) => ui::primary_button(id, text_).on_click(on_click),
+        (false, false) => ui::button(id, text_).on_click(on_click),
     }
 }
 
