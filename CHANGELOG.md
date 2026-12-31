@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 Entries are written with [changie](https://changie.dev): add one with `changie new` instead of editing this file.
 
+## [v0.1.1] - 2026-12-31
+
+### Fixed
+
+- Checking for updates no longer shifts the About pane
 ## [v0.1.0] - 2026-12-30
 
 ### Added
