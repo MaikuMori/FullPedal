@@ -2,15 +2,60 @@
 
 use std::path::Path;
 use std::process::Command;
+use std::sync::OnceLock;
 
 /// Whether sending input needs a permission the user grants.
 pub const ASKS_FOR_ACCESS: bool = true;
-/// The permission that lets the app send input, as System Settings names it.
-pub const ACCESS: &str = "Accessibility";
 pub const ACCESS_WHY: &str = "Used to send keys and mouse events to other apps.";
-pub const ACCESS_NEEDED: &str =
-    "Until it's on, the pedals can't send keys or clicks to other apps.";
 pub const GRANT: &str = "Open System Settings";
+
+/// macOS 27.3 renamed the permission to System & App Protection Override and stopped
+/// listing apps that ask for it.
+fn protection_override() -> bool {
+    static OVERRIDE: OnceLock<bool> = OnceLock::new();
+    *OVERRIDE.get_or_init(|| {
+        objc2_foundation::NSProcessInfo::processInfo().isOperatingSystemAtLeastVersion(
+            objc2_foundation::NSOperatingSystemVersion {
+                majorVersion: 27,
+                minorVersion: 3,
+                patchVersion: 0,
+            },
+        )
+    })
+}
+
+pub fn access_needed_title() -> &'static str {
+    if protection_override() {
+        "System & App Protection Override needed"
+    } else {
+        "Accessibility access needed"
+    }
+}
+
+pub fn access_needed_note() -> &'static str {
+    if protection_override() {
+        "Add FullPedal with the + button and choose Override System Protections. Until then, \
+         the pedals can't send keys or clicks to other apps."
+    } else {
+        "Until it's on, the pedals can't send keys or clicks to other apps."
+    }
+}
+
+pub fn access_granted() -> &'static str {
+    if protection_override() {
+        "System & App Protection Override granted"
+    } else {
+        "Accessibility access granted"
+    }
+}
+
+pub fn allow_access() -> &'static str {
+    if protection_override() {
+        "Allow System & App Protection Override…"
+    } else {
+        "Allow Accessibility Access…"
+    }
+}
 pub const SHOW_ICON: &str = "Show the icon in the menu bar";
 
 /// Whether this process may post key events. With `prompt`, macOS asks the

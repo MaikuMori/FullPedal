@@ -34,7 +34,7 @@ Support for the untested pedals is built from published protocol details, withou
 
 Download the latest release from [Releases](https://github.com/MaikuMori/FullPedal/releases/latest).
 
-**macOS 13 or later:** open the `.dmg` and drag FullPedal to Applications. Releases aren't notarized yet, so macOS blocks the first launch: open System Settings, Privacy & Security, and click Open Anyway. Then allow FullPedal under Privacy & Security, Accessibility, so it can send keys to other apps. FullPedal updates itself, and macOS then asks for that permission again. If you replace the app by hand instead, remove FullPedal from the Accessibility list and allow it again.
+**macOS 13 or later:** open the `.dmg` and drag FullPedal to Applications. Releases aren't notarized yet, so macOS blocks the first launch: open System Settings, Privacy & Security, and click Open Anyway. Then let FullPedal send keys to other apps. On macOS 27.3 or later, open Privacy & Security, System & App Protection Override, add FullPedal with the + button and choose Override System Protections. On earlier versions, allow it under Privacy & Security, Accessibility. Every update needs that permission again: FullPedal clears its old entry when it updates itself, and if you replace the app by hand, remove FullPedal from the list before adding it again.
 
 **Windows 10 or later:** run the `-setup.exe` for your processor (x64 or ARM64). It installs for your user only, without an administrator prompt. The installers aren't signed yet, so SmartScreen warns first: choose More info, then Run anyway.
 
@@ -87,7 +87,7 @@ You need stable Rust and, for the packaging scripts, [Bun](https://bun.sh).
 cargo run -p fullpedal
 ```
 
-- **macOS:** `bun scripts/run.ts` builds the app bundle, installs it into `~/Applications` and shows its log. Accessibility permission belongs to the app bundle, so a plain `cargo run` from a terminal asks for it on behalf of the terminal.
+- **macOS:** `bun scripts/run.ts` builds the app bundle, installs it into `~/Applications` and shows its log. The permission to send keys (Accessibility, or System & App Protection Override on macOS 27.3 or later) belongs to the app bundle, so a plain `cargo run` from a terminal asks for it on behalf of the terminal.
 - **Linux:** install the build dependencies with `bun scripts/linux-deps.ts` (Debian and Ubuntu), then `bun scripts/install-linux.ts --rules` installs FullPedal for your user, with its udev rules.
 
 ### Packaging for a distribution

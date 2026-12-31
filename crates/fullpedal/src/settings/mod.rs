@@ -758,7 +758,7 @@ impl SettingsView {
                     .id(pane.label())
                     .role(Role::Tab)
                     .aria_label(if warn {
-                        format!("{}, {} access needed", pane.label(), platform::ACCESS)
+                        format!("{}, {}", pane.label(), platform::access_needed_title())
                     } else {
                         pane.label().to_string()
                     })

@@ -26,11 +26,25 @@ use windows_sys::core::BOOL;
 
 /// Whether sending input needs a permission the user grants.
 pub const ASKS_FOR_ACCESS: bool = false;
-pub const ACCESS: &str = "Input";
 pub const ACCESS_WHY: &str = "Used to send keys and mouse events.";
-pub const ACCESS_NEEDED: &str = "Until it's allowed, the pedals can't send keys or clicks.";
 pub const GRANT: &str = "Allow Access…";
 pub const SHOW_ICON: &str = "Show the icon in the notification area";
+
+pub fn access_needed_title() -> &'static str {
+    "Input access needed"
+}
+
+pub fn access_needed_note() -> &'static str {
+    "Until it's allowed, the pedals can't send keys or clicks."
+}
+
+pub fn access_granted() -> &'static str {
+    "Input access granted"
+}
+
+pub fn allow_access() -> &'static str {
+    "Allow Input Access…"
+}
 
 /// Windows needs no permission to read HID devices or send input.
 pub fn input_permitted(_prompt: bool) -> bool {

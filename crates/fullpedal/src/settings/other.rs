@@ -606,7 +606,7 @@ impl SettingsView {
         let state = self.state.read(cx);
         // While access is missing, the banner above every pane says so.
         let show_access = platform::ASKS_FOR_ACCESS && !state.needs_access();
-        let access = format!("{} access granted", platform::ACCESS);
+        let access = platform::access_granted();
         let general = state.config.general.clone();
         let login_note = self.login_error.clone().or_else(|| {
             (self.login && platform::login::pending())
@@ -622,7 +622,7 @@ impl SettingsView {
                     ui::section()
                         .id("access-status")
                         .role(Role::Status)
-                        .aria_label(access.clone())
+                        .aria_label(access)
                         .flex_row()
                         .items_center()
                         .child(ui::dot(ui::good()))
@@ -723,11 +723,11 @@ fn apps_label(apps: &[String], names: &std::collections::HashMap<String, String>
 
 /// Shown above every pane while the app can't send input.
 pub(super) fn access_banner() -> impl IntoElement {
-    let title = format!("{} access needed", platform::ACCESS);
+    let title = platform::access_needed_title();
     div()
         .id("access-banner")
         .role(Role::Alert)
-        .aria_label(title.clone())
+        .aria_label(title)
         .flex()
         .items_center()
         .gap_3()
@@ -756,7 +756,7 @@ pub(super) fn access_banner() -> impl IntoElement {
                         .font_weight(FontWeight::SEMIBOLD)
                         .child(title),
                 )
-                .child(ui::label(platform::ACCESS_NEEDED)),
+                .child(ui::label(platform::access_needed_note())),
         )
         .child(
             ui::primary_button("grant-access", platform::GRANT)

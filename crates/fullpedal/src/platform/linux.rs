@@ -12,12 +12,26 @@ use gpui_kit::{App, GraphicalEnvironment};
 
 /// Whether sending input needs a permission the user grants.
 pub const ASKS_FOR_ACCESS: bool = true;
-pub const ACCESS: &str = "Input";
 pub const ACCESS_WHY: &str = "Used to read the pedal and to send keys and mouse events.";
-pub const ACCESS_NEEDED: &str = "Until it's allowed, FullPedal can't read the pedal or send keys and clicks. \
-     Allowing it asks for an administrator password to add a udev rule.";
 pub const GRANT: &str = "Allow Access…";
 pub const SHOW_ICON: &str = "Show the tray icon";
+
+pub fn access_needed_title() -> &'static str {
+    "Input access needed"
+}
+
+pub fn access_needed_note() -> &'static str {
+    "Until it's allowed, FullPedal can't read the pedal or send keys and clicks. \
+     Allowing it asks for an administrator password to add a udev rule."
+}
+
+pub fn access_granted() -> &'static str {
+    "Input access granted"
+}
+
+pub fn allow_access() -> &'static str {
+    "Allow Input Access…"
+}
 
 const RULES: &str = "/etc/udev/rules.d/70-fullpedal.rules";
 const PACKAGED_RULES: &str = "/usr/lib/udev/rules.d/70-fullpedal.rules";

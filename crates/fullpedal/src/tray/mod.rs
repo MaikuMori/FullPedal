@@ -96,5 +96,5 @@ impl View {
 
 /// The warning sign is text: recent macOS doesn't draw images in menu bar menus.
 fn grant_label() -> String {
-    format!("\u{26a0}\u{fe0f} Allow {} Access…", crate::platform::ACCESS)
+    format!("\u{26a0}\u{fe0f} {}", crate::platform::allow_access())
 }
