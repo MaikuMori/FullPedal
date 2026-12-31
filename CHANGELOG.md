@@ -11,6 +11,7 @@ Entries are written with [changie](https://changie.dev): add one with `changie n
 ### Fixed
 
 - Checking for updates no longer shifts the About pane
+
 ## [v0.1.0] - 2026-12-30
 
 ### Added
