@@ -1866,7 +1866,7 @@ dependencies = [
 
 [[package]]
 name = "fullpedal"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "anyhow",
  "async-channel",
@@ -1892,7 +1892,7 @@ dependencies = [
 
 [[package]]
 name = "fullpedal-core"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "anyhow",
  "core-graphics 0.25.0",
@@ -1910,7 +1910,7 @@ dependencies = [
 
 [[package]]
 name = "fullpedal-update"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "anyhow",
  "dirs 7.0.0",
