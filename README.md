@@ -34,7 +34,7 @@ Support for the untested pedals is built from published protocol details, withou
 
 Download the latest release from [Releases](https://github.com/MaikuMori/FullPedal/releases/latest).
 
-**macOS 13 or later:** open the `.dmg` and drag FullPedal to Applications. Releases aren't notarized yet, so macOS blocks the first launch: open System Settings, Privacy & Security, and click Open Anyway. Then allow FullPedal under Privacy & Security, Accessibility, so it can send keys to other apps. macOS forgets that permission on every update: remove FullPedal from the Accessibility list and allow it again.
+**macOS 13 or later:** open the `.dmg` and drag FullPedal to Applications. Releases aren't notarized yet, so macOS blocks the first launch: open System Settings, Privacy & Security, and click Open Anyway. Then allow FullPedal under Privacy & Security, Accessibility, so it can send keys to other apps. FullPedal updates itself, and macOS then asks for that permission again. If you replace the app by hand instead, remove FullPedal from the Accessibility list and allow it again.
 
 **Windows 10 or later:** run the `-setup.exe` for your processor (x64 or ARM64). It installs for your user only, without an administrator prompt. The installers aren't signed yet, so SmartScreen warns first: choose More info, then Run anyway.
 
