@@ -179,25 +179,28 @@ pub fn mono(text_: impl Into<SharedString>) -> Div {
 
 /// A small selectable button.
 pub fn chip(id: impl Into<ElementId>, text_: impl Into<SharedString>, on: bool) -> Stateful<Div> {
-    let text_: SharedString = text_.into();
-    div()
-        .id(id)
-        .role(Role::Button)
-        .aria_label(text_.clone())
+    chip_face(id, text_.into())
         .aria_selected(on)
-        .px_3()
-        .py(px(6.))
-        .rounded_md()
-        .text_xs()
         .cursor_pointer()
-        .border_1()
-        .text_color(text())
         .when(on, |d| d.bg(accent_dim()).border_color(accent()))
         .when(!on, |d| {
             d.bg(control())
                 .border_color(control_border())
                 .hover(|d| d.bg(rgb(0x33353b)))
         })
+}
+
+fn chip_face(id: impl Into<ElementId>, text_: SharedString) -> Stateful<Div> {
+    div()
+        .id(id)
+        .role(Role::Button)
+        .aria_label(text_.clone())
+        .px_3()
+        .py(px(6.))
+        .rounded_md()
+        .text_xs()
+        .border_1()
+        .text_color(text())
         .child(text_)
 }
 
@@ -206,7 +209,12 @@ pub fn button(id: impl Into<ElementId>, text_: impl Into<SharedString>) -> State
 }
 
 pub fn primary_button(id: impl Into<ElementId>, text_: impl Into<SharedString>) -> Stateful<Div> {
-    let text_: SharedString = text_.into();
+    primary_face(id, text_.into())
+        .cursor_pointer()
+        .hover(|d| d.opacity(0.9))
+}
+
+fn primary_face(id: impl Into<ElementId>, text_: SharedString) -> Stateful<Div> {
     div()
         .id(id)
         .role(Role::Button)
@@ -216,11 +224,27 @@ pub fn primary_button(id: impl Into<ElementId>, text_: impl Into<SharedString>) 
         .rounded_md()
         .text_sm()
         .font_weight(FontWeight::SEMIBOLD)
-        .cursor_pointer()
         .bg(accent())
         .text_color(on_accent())
-        .hover(|d| d.opacity(0.9))
         .child(text_)
+}
+
+/// A button that can't be pressed for now, taking the same space as when it can.
+pub fn inert_button(
+    id: impl Into<ElementId>,
+    text_: impl Into<SharedString>,
+    primary: bool,
+) -> Stateful<Div> {
+    let text_ = text_.into();
+    if primary {
+        primary_face(id, text_)
+    } else {
+        chip_face(id, text_)
+            .py(px(7.))
+            .bg(control())
+            .border_color(control_border())
+    }
+    .opacity(0.5)
 }
 
 /// A switch with its label, and an optional note under the label.

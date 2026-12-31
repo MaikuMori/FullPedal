@@ -37,7 +37,7 @@ pub struct Updates {
 }
 
 impl Updates {
-    fn busy(&self) -> bool {
+    pub fn busy(&self) -> bool {
         matches!(
             self.status,
             Status::Checking | Status::Downloading(_) | Status::Installing
