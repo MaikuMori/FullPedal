@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 Entries are written with [changie](https://changie.dev): add one with `changie new` instead of editing this file.
 
+## [v0.2.0] - 2026-12-31
+
+### Changed
+
+- FullPedal installs updates itself on macOS too, instead of sending you to the release page
+
 ## [v0.1.1] - 2026-12-31
 
 ### Fixed
