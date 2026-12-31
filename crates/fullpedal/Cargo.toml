@@ -21,7 +21,7 @@ block2 = "0.6.2"
 core-foundation = "0.10"
 objc2 = "0.6.5"
 objc2-app-kit = { version = "0.3.2", features = ["NSWorkspace", "NSRunningApplication", "NSView", "NSWindow", "NSResponder"] }
-objc2-foundation = { version = "0.3.2", features = ["NSNotification", "NSString", "NSDictionary", "NSOperation", "NSGeometry", "NSURL"] }
+objc2-foundation = { version = "0.3.2", features = ["NSNotification", "NSString", "NSDictionary", "NSOperation", "NSGeometry", "NSURL", "NSProcessInfo"] }
 raw-window-handle = "0.6"
 smappservice-rs = "0.1.3"
 
